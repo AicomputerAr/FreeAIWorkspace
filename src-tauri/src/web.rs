@@ -115,8 +115,7 @@ fn handle_request(mut request: Request, runtime: &Runtime, dist_dir: &Path, api_
 
     if method == Method::Post && url.starts_with("/api/invoke/") {
         let authorized = request.headers().iter().any(|header| {
-            header.field.as_str().eq_ignore_ascii_case(
-                ascii::AsciiStr::from_ascii("authorization").unwrap())
+            header.field.as_str().to_ascii_lowercase() == "authorization"
                 && header.value.as_str().strip_prefix("Bearer ") == Some(api_token)
         });
         if !authorized {
