@@ -304,7 +304,7 @@ where
     let mut delivery = pending.unwrap_or_else(|| RecoveryReceipt {
         offset: length,
         prompt: format!(
-            "{CONTINUE_PROMPT}\n\n[Codex Switcher recovery: {}]",
+            "{CONTINUE_PROMPT}\n\n[FreeAIWorkspace recovery: {}]",
             uuid::Uuid::new_v4()
         ),
         queued: false,

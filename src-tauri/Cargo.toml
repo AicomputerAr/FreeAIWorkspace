@@ -1,8 +1,10 @@
 [package]
 name = "codex-switcher"
-version = "0.2.25"
-description = "A multi-account manager for Codex CLI"
-authors = ["lampese"]
+version = "2.1.0"
+description = "A unified desktop workspace for AI accounts, provider profiles and project context"
+authors = ["AicomputerAr"]
+repository = "https://github.com/AicomputerAr/FreeAIWorkspace"
+homepage = "https://github.com/AicomputerAr/FreeAIWorkspace"
 edition = "2021"
 default-run = "codex-switcher"
 

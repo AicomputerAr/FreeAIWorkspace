@@ -114,4 +114,16 @@ writeFile(
   replaceCargoLockVersion(readFile("src-tauri/Cargo.lock")),
 );
 
+// Keep user-facing version labels synchronized with package/native metadata.
+const DISPLAY_VERSION_FILES = [
+  "index.html",
+  "README.md",
+  "src/App.tsx",
+  "src/components/ProviderWorkspace.tsx",
+];
+for (const relativePath of DISPLAY_VERSION_FILES) {
+  const contents = readFile(relativePath);
+  writeFile(relativePath, contents.replaceAll(currentVersion, nextVersion));
+}
+
 console.log(`Version bumped: ${currentVersion} -> ${nextVersion}`);

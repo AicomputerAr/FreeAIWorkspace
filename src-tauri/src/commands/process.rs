@@ -373,7 +373,7 @@ fn close_processes_with_admin_privileges(pids: &[u32], force: bool) -> bool {
     let signal = if force { "-9" } else { "-TERM" };
     let action = if force { "force close" } else { "close" };
     let script = format!(
-        r#"do shell script "for pid in {pid_args}; do /bin/kill {signal} \"$pid\" 2>/dev/null || true; done" with administrator privileges with prompt "Codex Switcher needs permission to {action} sudo/root Codex processes.""#
+        r#"do shell script "for pid in {pid_args}; do /bin/kill {signal} \"$pid\" 2>/dev/null || true; done" with administrator privileges with prompt "FreeAIWorkspace needs permission to {action} sudo/root Codex processes.""#
     );
 
     Command::new("/usr/bin/osascript")
@@ -1403,7 +1403,7 @@ $app = Get-StartApps |
     $name = [string]$_.Name
     $appId = [string]$_.AppID
     $text = ($name + ' ' + $appId).ToLowerInvariant()
-    $isSwitcher = $text.Contains('codex switcher') -or $text.Contains('codex-switcher') -or $text.Contains('lampese')
+    $isSwitcher = $text.Contains('codex switcher') -or $text.Contains('codex-switcher') -or $text.Contains('aicomputerar') -or $text.Contains('lampese')
     $isCodex = $name -eq 'Codex' -or $name -eq 'OpenAI Codex' -or $appId -like 'OpenAI.Codex*' -or ($text.Contains('openai') -and $text.Contains('codex'))
     $isCodex -and -not $isSwitcher
   } |

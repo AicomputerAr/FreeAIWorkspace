@@ -1,8 +1,8 @@
 {
   "name": "FreeAIWorkspace",
   "private": true,
-  "version": "0.2.25",
-  "description": "A desktop application for managing multiple OpenAI Codex accounts",
+  "version": "2.1.0",
+  "description": "A unified desktop workspace for AI accounts, provider profiles and project context",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -44,5 +44,13 @@
     "tailwindcss": "^4.1.18",
     "typescript": "~5.8.3",
     "vite": "^7.0.4"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AicomputerAr/FreeAIWorkspace.git"
+  },
+  "homepage": "https://github.com/AicomputerAr/FreeAIWorkspace#readme",
+  "bugs": {
+    "url": "https://github.com/AicomputerAr/FreeAIWorkspace/issues"
   }
 }

@@ -108,7 +108,7 @@ jobs:
           releaseBody: |
             ## FreeAIWorkspace
 
-            A desktop workspace for managing multiple OpenAI Codex accounts.
+            A unified desktop workspace for AI provider profiles, Codex accounts and project contexts.
 
             ### Downloads
 

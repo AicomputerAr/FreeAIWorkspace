@@ -3,7 +3,7 @@ import type { Update } from "@tauri-apps/plugin-updater";
 import { isTauriRuntime } from "../lib/platform";
 import { installUpdate, type UpdateInstallationStatus } from "../lib/updateInstallation";
 
-export const CHECK_FOR_UPDATES_EVENT = "codex-switcher:check-for-updates";
+export const CHECK_FOR_UPDATES_EVENT = "freeaiworkspace:check-for-updates";
 const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 type UpdateStatus =
@@ -141,7 +141,7 @@ export function UpdateChecker() {
         {status.kind === "up-to-date" && (
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-medium text-gray-900 dark:text-gray-100" role="status">
-              Codex Switcher is up to date.
+              FreeAIWorkspace is up to date.
             </p>
             <button onClick={() => setDismissed(true)} className="px-3 py-1.5 text-xs font-medium rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300">
               Dismiss

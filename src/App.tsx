@@ -7,7 +7,7 @@ import { SettingsModal } from "./components/SettingsModal";
 import { finishForceClose, type DesktopReopenPreference } from "./lib/desktopReopen";
 import type { CodexClosePreference } from "./lib/codexClosePreference";
 import { useForceCloseCodexProcesses } from "./hooks/useForceCloseCodexProcesses";
-import { AccountCard, AddAccountModal, UpdateChecker, WindowResizeBorders } from "./components";
+import { AccountCard, AddAccountModal, UpdateChecker, WindowResizeBorders, ProviderWorkspace } from "./components";
 import type { AccountWithUsage, CodexProcessInfo, DockDisplayMode, UsageInfo } from "./types";
 import {
   exportFullBackupFile,
@@ -181,6 +181,7 @@ function matchesAccountSearch(
 }
 
 function App() {
+  const [activeWorkspace, setActiveWorkspace] = useState<"accounts" | "contexts">("accounts");
   const {
     accounts,
     loading,
@@ -1480,9 +1481,9 @@ function App() {
     visibleOtherAccounts.length === 0;
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50/40 text-gray-900 dark:from-slate-950 dark:via-gray-950 dark:to-indigo-950/20 dark:text-gray-100">
       <WindowResizeBorders isMaximized={isWindowMaximized} />
-      <header className="sticky top-0 z-40 border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+      <header className="sticky top-0 z-40 border-b border-white/70 bg-white/90 shadow-sm backdrop-blur-xl dark:border-gray-800/80 dark:bg-gray-950/90">
         <div className="flex h-9 items-center bg-white px-3 dark:bg-gray-900">
           <div
             onMouseDown={handleTitlebarDrag}
@@ -1541,7 +1542,7 @@ function App() {
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 tracking-tight">
-                    Codex Switcher
+                    FreeAIWorkspace
                   </h1>
                   {processInfo && (
                     <div className="inline-flex items-center gap-1">
@@ -1860,7 +1861,15 @@ function App() {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-5xl mx-auto px-6 pt-4 pb-8">
+      <main className="max-w-6xl mx-auto px-6 pt-5 pb-10">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div><p className="text-[11px] font-semibold uppercase tracking-[.2em] text-indigo-600 dark:text-indigo-300">FreeAIWorkspace · v2.1.0</p><p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Manage accounts, providers and reusable project knowledge.</p></div>
+          <div className="inline-flex rounded-xl border border-gray-200 bg-white p-1 shadow-sm dark:border-gray-800 dark:bg-gray-900" role="tablist" aria-label="Workspace sections">
+            <button role="tab" aria-selected={activeWorkspace === "accounts"} onClick={() => setActiveWorkspace("accounts")} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${activeWorkspace === "accounts" ? "bg-slate-900 text-white shadow dark:bg-white dark:text-slate-900" : "text-gray-500 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"}`}>Accounts</button>
+            <button role="tab" aria-selected={activeWorkspace === "contexts"} onClick={() => setActiveWorkspace("contexts")} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${activeWorkspace === "contexts" ? "bg-slate-900 text-white shadow dark:bg-white dark:text-slate-900" : "text-gray-500 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"}`}>Providers & Contexts</button>
+          </div>
+        </div>
+        {activeWorkspace === "contexts" ? <ProviderWorkspace /> : <>
         {recoveryState && (
           <SessionRecoveryPanel state={recoveryState} onDismiss={() => setRecoveryState(null)} />
         )}
@@ -2093,6 +2102,7 @@ function App() {
             )}
           </div>
         )}
+        </>}
       </main>
 
       {/* Refresh Success Toast */}
@@ -2173,7 +2183,7 @@ function App() {
               </div>
               {pendingSwitchAccount && (
                 <p className="text-sm text-gray-600 dark:text-gray-300">
-                  After closing Codex, Codex Switcher will switch to{" "}
+                  After closing Codex, FreeAIWorkspace will switch to{" "}
                   <span className="font-medium text-gray-900 dark:text-gray-100">
                     {pendingSwitchAccount.name}
                   </span>
@@ -2265,12 +2275,12 @@ function App() {
           <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl w-full max-w-md mx-4 shadow-xl">
             <div className="p-5 border-b border-gray-100 dark:border-gray-800">
               <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                Keep Codex Switcher in the Dock?
+                Keep FreeAIWorkspace in the Dock?
               </h2>
             </div>
             <div className="p-5 space-y-4">
               <p className="text-sm text-gray-600 dark:text-gray-300">
-                When the window is closed, Codex Switcher can stay in the Dock or live only in the menu bar.
+                When the window is closed, FreeAIWorkspace can stay in the Dock or live only in the menu bar.
               </p>
               <p className="text-sm text-gray-600 dark:text-gray-300">
                 You can always change this later from the tray popup.
