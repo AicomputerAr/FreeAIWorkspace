@@ -7,7 +7,11 @@ import { SettingsModal } from "./components/SettingsModal";
 import { finishForceClose, type DesktopReopenPreference } from "./lib/desktopReopen";
 import type { CodexClosePreference } from "./lib/codexClosePreference";
 import { useForceCloseCodexProcesses } from "./hooks/useForceCloseCodexProcesses";
-import { AccountCard, AddAccountModal, UpdateChecker, WindowResizeBorders, ProviderWorkspace } from "./components";
+import { Sidebar, type View } from "./components/Sidebar";
+import { ProviderPage } from "./components/ProviderPage";
+import { ContextPage } from "./components/ContextPage";
+import { ProviderTile } from "./components/ui";
+import { AccountCard, AddAccountModal, UpdateChecker, WindowResizeBorders } from "./components";
 import type { AccountWithUsage, CodexProcessInfo, DockDisplayMode, UsageInfo } from "./types";
 import {
   exportFullBackupFile,
@@ -181,7 +185,6 @@ function matchesAccountSearch(
 }
 
 function App() {
-  const [activeWorkspace, setActiveWorkspace] = useState<"accounts" | "contexts">("accounts");
   const {
     accounts,
     loading,
@@ -204,6 +207,7 @@ function App() {
     saveMaskedAccountIds,
   } = useAccounts();
 
+  const [view, setView] = useState<View>("codex");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
   const [configModalMode, setConfigModalMode] = useState<"slim_export" | "slim_import">(
@@ -1481,14 +1485,23 @@ function App() {
     visibleOtherAccounts.length === 0;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50/40 text-gray-900 dark:from-slate-950 dark:via-gray-950 dark:to-indigo-950/20 dark:text-gray-100">
+    <div className="flex h-screen overflow-hidden bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
       <WindowResizeBorders isMaximized={isWindowMaximized} />
-      <header className="sticky top-0 z-40 border-b border-white/70 bg-white/90 shadow-sm backdrop-blur-xl dark:border-gray-800/80 dark:bg-gray-950/90">
-        <div className="flex h-9 items-center bg-white px-3 dark:bg-gray-900">
+      <Sidebar
+        view={view}
+        onNavigate={setView}
+        onOpenSettings={() => setIsSettingsOpen(true)}
+        onToggleTheme={() => setThemeMode((prev) => (prev === "dark" ? "light" : "dark"))}
+        dark={themeMode === "dark"}
+        macOs={isMacOs}
+        onDrag={handleTitlebarDrag}
+      />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex h-9 shrink-0 items-center px-2">
           <div
             onMouseDown={handleTitlebarDrag}
             onDoubleClick={handleTitlebarDoubleClick}
-            className={`h-full flex-1 select-none cursor-default ${isMacOs ? "ml-18 mr-2" : "mr-3"}`}
+            className="mr-3 h-full flex-1 cursor-default select-none"
           />
           {isTauriRuntime() && !isMacOs && (
             <div className="flex items-center gap-1">
@@ -1535,14 +1548,20 @@ function App() {
             </div>
           )}
         </div>
-
-        <div className="max-w-5xl mx-auto px-6 py-4">
+        <div className="min-h-0 flex-1 overflow-y-auto">
+        {view === "claude" && <ProviderPage key="claude" provider="claude" />}
+        {view === "antigravity" && <ProviderPage key="antigravity" provider="antigravity" />}
+        {view === "context" && <ContextPage />}
+        {view === "codex" && (<>
+        <header className="sticky top-0 z-40 bg-gray-50/95 backdrop-blur dark:bg-gray-950/95">
+        <div className="mx-auto max-w-5xl px-6 py-3">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_max-content] md:items-center md:gap-4">
             <div className="flex items-center gap-3 min-w-0 flex-1">
+              <ProviderTile provider="codex" className="h-11 w-11 text-sm" />
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 tracking-tight">
-                    FreeAIWorkspace
+                  <h1 className="text-2xl font-extrabold tracking-tight">
+                    Codex
                   </h1>
                   {processInfo && (
                     <div className="inline-flex items-center gap-1">
@@ -1643,7 +1662,7 @@ function App() {
                   }}
                   className={`flex h-10 w-10 items-center justify-center rounded-lg transition-colors shrink-0 ${
                     isAccountSearchOpen
-                      ? "bg-gray-900 text-white hover:bg-gray-800 dark:bg-black dark:text-white dark:hover:bg-neutral-900"
+                      ? "bg-brand-600 text-white hover:bg-brand-700"
                       : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
                   }`}
                   title={isAccountSearchOpen ? "Hide account search" : "Search accounts"}
@@ -1663,10 +1682,10 @@ function App() {
                   }}
                   className={`flex h-10 w-10 items-center justify-center rounded-lg transition-colors shrink-0 ${
                     isNavMenuOpen
-                      ? "bg-gray-900 text-white hover:bg-gray-800 dark:bg-black dark:text-white dark:hover:bg-neutral-900"
+                      ? "bg-brand-600 text-white hover:bg-brand-700"
                       : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
                   }`}
-                  title="Menu"
+                  title="Warm-up schedule"
                 >
                   <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
                     <circle cx="12" cy="5" r="1.6" />
@@ -1675,23 +1694,14 @@ function App() {
                   </svg>
                 </button>
                 {isNavMenuOpen && (
-                  <div className="absolute right-0 z-50 mt-2 w-64 rounded-xl border border-gray-200 bg-white p-2 text-gray-700 shadow-xl dark:border-neutral-800 dark:bg-black dark:text-white">
-                    <button
-                      onClick={() => {
-                        setIsNavMenuOpen(false);
-                        setIsSettingsOpen(true);
-                      }}
-                      className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-gray-100 dark:text-white dark:hover:bg-neutral-900"
-                    >
-                      Settings
-                    </button>
+                  <div className="absolute right-0 z-50 mt-2 w-64 rounded-xl border border-gray-200 bg-white p-2 text-gray-700 shadow-xl dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100">
                     <button
                       onClick={() => {
                         setIsNavMenuOpen(false);
                         setAutoWarmupAllEnabled((prev) => !prev);
                       }}
                       disabled={accounts.length === 0}
-                      className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-gray-100 disabled:opacity-50 dark:text-white dark:hover:bg-neutral-900"
+                      className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-gray-100 disabled:opacity-50 dark:text-gray-100 dark:hover:bg-gray-800"
                     >
                       <span>Auto Warm Up</span>
                       <span
@@ -1709,7 +1719,7 @@ function App() {
                         setIsNavMenuOpen(false);
                         setIsTimedWarmupOpen((prev) => !prev);
                       }}
-                      className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-gray-100 dark:text-white dark:hover:bg-neutral-900"
+                      className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-gray-100 dark:text-gray-100 dark:hover:bg-gray-800"
                     >
                       <span>Timer</span>
                       <span
@@ -1720,18 +1730,6 @@ function App() {
                         }`}
                       >
                         {timedWarmupLabel}
-                      </span>
-                    </button>
-                    <button
-                      onClick={() => {
-                        setIsNavMenuOpen(false);
-                        setThemeMode((prev) => (prev === "dark" ? "light" : "dark"));
-                      }}
-                      className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-gray-100 dark:text-white dark:hover:bg-neutral-900"
-                    >
-                      <span>Appearance</span>
-                      <span className="text-[11px] text-gray-400 dark:text-gray-500">
-                        {themeMode === "dark" ? "☾ Dark" : "☀ Light"}
                       </span>
                     </button>
                   </div>
@@ -1786,7 +1784,7 @@ function App() {
                       <button
                         onClick={handleAddTimedWarmupTime}
                         disabled={!timedWarmupDraft}
-                        className="h-8 rounded-md bg-gray-900 px-3 text-xs font-semibold text-white transition-colors hover:bg-gray-800 disabled:opacity-50 dark:bg-black dark:hover:bg-neutral-900"
+                        className="h-8 rounded-md bg-gray-900 px-3 text-xs font-semibold text-white transition-colors hover:bg-gray-800 disabled:opacity-50 dark:bg-brand-600 dark:hover:bg-brand-700"
                       >
                         Add
                       </button>
@@ -1797,18 +1795,18 @@ function App() {
               <div className="relative" ref={actionsMenuRef}>
                 <button
                   onClick={() => setIsActionsMenuOpen((prev) => !prev)}
-                  className="h-10 px-4 py-2 text-sm font-medium rounded-lg bg-gray-900 text-white transition-colors hover:bg-gray-800 dark:bg-black dark:hover:bg-neutral-900 shrink-0 whitespace-nowrap"
+                  className="h-10 px-4 py-2 text-sm font-medium rounded-lg bg-brand-600 text-white transition-colors hover:bg-brand-700 shrink-0 whitespace-nowrap"
                 >
-                  Account ▾
+                  Accounts ▾
                 </button>
                 {isActionsMenuOpen && (
-                  <div className="absolute right-0 z-50 mt-2 w-56 rounded-xl border border-gray-200 bg-white p-2 text-gray-700 shadow-xl dark:border-neutral-800 dark:bg-black dark:text-white">
+                  <div className="absolute right-0 z-50 mt-2 w-56 rounded-xl border border-gray-200 bg-white p-2 text-gray-700 shadow-xl dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100">
                     <button
                       onClick={() => {
                         setIsActionsMenuOpen(false);
                         setIsAddModalOpen(true);
                       }}
-                      className="w-full rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-gray-100 dark:text-white dark:hover:bg-neutral-900"
+                      className="w-full rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-gray-100 dark:text-gray-100 dark:hover:bg-gray-800"
                     >
                       + Add Account
                     </button>
@@ -1818,7 +1816,7 @@ function App() {
                         void handleExportSlimText();
                       }}
                       disabled={isExportingSlim}
-                      className="w-full rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-gray-100 disabled:opacity-50 dark:text-white dark:hover:bg-neutral-900"
+                      className="w-full rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-gray-100 disabled:opacity-50 dark:text-gray-100 dark:hover:bg-gray-800"
                     >
                       {isExportingSlim ? "Exporting..." : "Export Slim Text"}
                     </button>
@@ -1828,7 +1826,7 @@ function App() {
                         openImportSlimTextModal();
                       }}
                       disabled={isImportingSlim}
-                      className="w-full rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-gray-100 disabled:opacity-50 dark:text-white dark:hover:bg-neutral-900"
+                      className="w-full rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-gray-100 disabled:opacity-50 dark:text-gray-100 dark:hover:bg-gray-800"
                     >
                       {isImportingSlim ? "Importing..." : "Import Slim Text"}
                     </button>
@@ -1838,7 +1836,7 @@ function App() {
                         void handleExportFullFile();
                       }}
                       disabled={isExportingFull}
-                      className="w-full rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-gray-100 disabled:opacity-50 dark:text-white dark:hover:bg-neutral-900"
+                      className="w-full rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-gray-100 disabled:opacity-50 dark:text-gray-100 dark:hover:bg-gray-800"
                     >
                       {isExportingFull ? "Exporting..." : "Export Full Encrypted File"}
                     </button>
@@ -1848,7 +1846,7 @@ function App() {
                         void handleImportFullFile();
                       }}
                       disabled={isImportingFull}
-                      className="w-full rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-gray-100 disabled:opacity-50 dark:text-white dark:hover:bg-neutral-900"
+                      className="w-full rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-gray-100 disabled:opacity-50 dark:text-gray-100 dark:hover:bg-gray-800"
                     >
                       {isImportingFull ? "Importing..." : "Import Full Encrypted File"}
                     </button>
@@ -1858,18 +1856,10 @@ function App() {
             </div>
           </div>
         </div>
-      </header>
+        </header>
 
       {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-6 pt-5 pb-10">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div><p className="text-[11px] font-semibold uppercase tracking-[.2em] text-indigo-600 dark:text-indigo-300">FreeAIWorkspace · v2.1.0</p><p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Manage accounts, providers and reusable project knowledge.</p></div>
-          <div className="inline-flex rounded-xl border border-gray-200 bg-white p-1 shadow-sm dark:border-gray-800 dark:bg-gray-900" role="tablist" aria-label="Workspace sections">
-            <button role="tab" aria-selected={activeWorkspace === "accounts"} onClick={() => setActiveWorkspace("accounts")} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${activeWorkspace === "accounts" ? "bg-slate-900 text-white shadow dark:bg-white dark:text-slate-900" : "text-gray-500 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"}`}>Accounts</button>
-            <button role="tab" aria-selected={activeWorkspace === "contexts"} onClick={() => setActiveWorkspace("contexts")} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${activeWorkspace === "contexts" ? "bg-slate-900 text-white shadow dark:bg-white dark:text-slate-900" : "text-gray-500 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"}`}>Providers & Contexts</button>
-          </div>
-        </div>
-        {activeWorkspace === "contexts" ? <ProviderWorkspace /> : <>
+      <main className="mx-auto max-w-5xl px-6 pt-2 pb-8">
         {recoveryState && (
           <SessionRecoveryPanel state={recoveryState} onDismiss={() => setRecoveryState(null)} />
         )}
@@ -1885,8 +1875,8 @@ function App() {
           </div>
         ) : accounts.length === 0 ? (
           <div className="text-center py-20">
-            <div className="h-16 w-16 rounded-2xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center mx-auto mb-4">
-              <span className="text-3xl">👤</span>
+            <div className="mb-4 flex justify-center">
+              <ProviderTile provider="codex" className="h-16 w-16 text-xl" />
             </div>
             <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
               No accounts yet
@@ -1896,7 +1886,7 @@ function App() {
             </p>
             <button
               onClick={() => setIsAddModalOpen(true)}
-              className="px-6 py-3 text-sm font-medium rounded-lg bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 transition-colors"
+              className="px-6 py-3 text-sm font-medium rounded-lg bg-brand-600 hover:bg-brand-700 text-white transition-colors"
             >
               Add Account
             </button>
@@ -1964,8 +1954,8 @@ function App() {
             {activeAccount &&
               matchesAccountSearch(activeAccount, normalizedAccountSearchQuery) && (
                 <section>
-                  <h2 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">
-                    Active Account
+                  <h2 className="text-base font-bold mb-4">
+                    Active account
                   </h2>
                   <AccountCard
                     account={activeAccount}
@@ -2006,8 +1996,8 @@ function App() {
             {visibleOtherAccounts.length > 0 && (
               <section>
                 <div className="flex items-center justify-between gap-3 mb-4">
-                  <h2 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                    Other Accounts ({
+                  <h2 className="text-base font-bold">
+                    Other accounts ({
                       normalizedAccountSearchQuery
                         ? `${visibleOtherAccounts.length} of ${otherAccounts.length}`
                         : otherAccounts.length
@@ -2102,8 +2092,10 @@ function App() {
             )}
           </div>
         )}
-        </>}
       </main>
+        </>)}
+        </div>
+      </div>
 
       {/* Refresh Success Toast */}
       {refreshSuccess && (
@@ -2313,7 +2305,7 @@ function App() {
               <button
                 onClick={() => void handleCloseBehaviorChoice("menu_bar_only")}
                 disabled={isCompletingCloseBehavior}
-                className="px-4 py-2.5 text-sm font-medium rounded-lg bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 transition-colors disabled:opacity-50"
+                className="px-4 py-2.5 text-sm font-medium rounded-lg bg-brand-600 hover:bg-brand-700 text-white transition-colors disabled:opacity-50"
               >
                 Menu Bar Only
               </button>
@@ -2396,7 +2388,7 @@ function App() {
                     }
                   }}
                   disabled={!configPayload || isExportingSlim}
-                  className="px-4 py-2.5 text-sm font-medium rounded-lg bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 transition-colors disabled:opacity-50"
+                  className="px-4 py-2.5 text-sm font-medium rounded-lg bg-brand-600 hover:bg-brand-700 text-white transition-colors disabled:opacity-50"
                 >
                   {configCopied ? "Copied" : "Copy String"}
                 </button>
@@ -2404,7 +2396,7 @@ function App() {
                 <button
                   onClick={handleImportSlimText}
                   disabled={isImportingSlim}
-                  className="px-4 py-2.5 text-sm font-medium rounded-lg bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 transition-colors disabled:opacity-50"
+                  className="px-4 py-2.5 text-sm font-medium rounded-lg bg-brand-600 hover:bg-brand-700 text-white transition-colors disabled:opacity-50"
                 >
                   {isImportingSlim ? "Importing..." : "Import Missing Accounts"}
                 </button>

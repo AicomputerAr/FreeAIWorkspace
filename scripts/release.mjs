@@ -45,12 +45,6 @@ const VERSION_FILES = [
   "src-tauri/Cargo.toml",
   "src-tauri/Cargo.lock",
 ];
-const DISPLAY_VERSION_FILES = [
-  "index.html",
-  "README.md",
-  "src/App.tsx",
-  "src/components/ProviderWorkspace.tsx",
-];
 
 const readFile = (relativePath) =>
   fs.readFileSync(path.join(root, relativePath), "utf8");
@@ -114,18 +108,10 @@ const assertVersionsMatch = (expectedVersion) => {
     process.exit(1);
   }
 
-  const displayMismatches = DISPLAY_VERSION_FILES.filter(
-    (file) => !readFile(file).includes(expectedVersion),
-  );
-  if (displayMismatches.length > 0) {
-    console.error(`Display version labels are missing ${expectedVersion}:`);
-    for (const file of displayMismatches) console.error(`- ${file}`);
-    process.exit(1);
-  }
-
   console.log(`Release version: ${expectedVersion}`);
-  for (const file of VERSION_FILES) console.log(`- ${file}: ${snapshot[file]}`);
-  for (const file of DISPLAY_VERSION_FILES) console.log(`- ${file}: display version synchronized`);
+  for (const file of VERSION_FILES) {
+    console.log(`- ${file}: ${snapshot[file]}`);
+  }
 };
 
 const currentVersion = parsePackageVersion(readFile("package.json"));
@@ -135,6 +121,7 @@ if (!currentVersion) {
 }
 
 assertCleanTree();
+run("node", ["scripts/setup-updater-key.mjs", "--check"]);
 run("node", ["scripts/bump-version.mjs", input]);
 
 const nextVersion = parsePackageVersion(readFile("package.json"));

@@ -16,12 +16,62 @@ on:
 permissions:
   contents: write
 
+env:
+  TAG: ${{ inputs.release_tag || github.ref_name }}
+
 jobs:
+  prepare:
+    name: Check version and create draft
+    runs-on: ubuntu-latest
+    outputs:
+      release_id: ${{ steps.draft.outputs.release_id }}
+      notes: ${{ steps.draft.outputs.notes }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.TAG }}
+
+      - name: Verify version and signing key
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG does not match app version $version. Installed apps would not see this update."
+            exit 1
+          fi
+          if [ -z "$KEY" ]; then
+            echo "::error::Secret TAURI_SIGNING_PRIVATE_KEY is missing. Run pnpm updater:setup."
+            exit 1
+          fi
+
+      - name: Create draft release
+        id: draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # The annotated tag message becomes the release notes shown in the app.
+          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          notes=$(git tag -l --format='%(contents)' "$TAG")
+          [ -n "$notes" ] || notes="FreeAIWorkspace $TAG"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --draft --title "FreeAIWorkspace $TAG" --notes "$notes"
+          fi
+          {
+            echo "release_id=$(gh release view "$TAG" --json databaseId --jq .databaseId)"
+            echo "notes<<END_OF_NOTES"
+            echo "$notes"
+            echo "END_OF_NOTES"
+          } >> "$GITHUB_OUTPUT"
+
   release:
     name: Build on ${{ matrix.platform }}
+    needs: prepare
 
     strategy:
       fail-fast: false
+      # One platform at a time, so latest.json is never written concurrently.
+      max-parallel: 1
       matrix:
         include:
           # Windows x64
@@ -101,30 +151,28 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
 
         with:
-          tagName: ${{ inputs.release_tag || github.ref_name }}
-
-          releaseName: "FreeAIWorkspace ${{ inputs.release_tag || github.ref_name }}"
-
-          releaseBody: |
-            ## FreeAIWorkspace
-
-            A unified desktop workspace for AI provider profiles, Codex accounts and project contexts.
-
-            ### Downloads
-
-            - Windows: EXE Setup and MSI
-            - macOS: DMG for Apple Silicon and Intel
-            - Linux: AppImage, DEB and RPM
-
-            ### Updates
-
-            Signed update artifacts and latest.json are included
-            for supported automatic update platforms.
-
-          releaseDraft: false
-          prerelease: false
+          releaseId: ${{ needs.prepare.outputs.release_id }}
+          tagName: ${{ env.TAG }}
+          releaseBody: ${{ needs.prepare.outputs.notes }}
 
           uploadUpdaterJson: true
           updaterJsonPreferNsis: true
 
           args: ${{ matrix.args }}
+
+  publish:
+    name: Publish release
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish the finished draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Publishing is what makes installed apps see the update.
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern latest.json
+          for platform in windows-x86_64 linux-x86_64 darwin-aarch64 darwin-x86_64; do
+            jq -e ".platforms[\"$platform\"].signature" latest.json >/dev/null \
+              || { echo "::error::latest.json has no entry for $platform"; exit 1; }
+          done
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest

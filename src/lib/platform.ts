@@ -69,7 +69,7 @@ export async function exportFullBackupFile(): Promise<boolean> {
     const { save } = await import("@tauri-apps/plugin-dialog");
     const selected = await save({
       title: "Export Full Encrypted Account Config",
-      defaultPath: "codex-switcher-full.cswf",
+      defaultPath: "freeaiworkspace-backup.cswf",
       filters: [{ name: "FreeAIWorkspace Full Backup", extensions: ["cswf"] }],
     });
 
@@ -81,7 +81,7 @@ export async function exportFullBackupFile(): Promise<boolean> {
   const contentsBase64 = await invokeBackend<string>("export_accounts_full_encrypted_bytes");
   downloadBase64File(
     contentsBase64,
-    "codex-switcher-full.cswf",
+    "freeaiworkspace-backup.cswf",
     "application/octet-stream"
   );
   return true;

@@ -1403,7 +1403,7 @@ $app = Get-StartApps |
     $name = [string]$_.Name
     $appId = [string]$_.AppID
     $text = ($name + ' ' + $appId).ToLowerInvariant()
-    $isSwitcher = $text.Contains('codex switcher') -or $text.Contains('codex-switcher') -or $text.Contains('aicomputerar') -or $text.Contains('lampese')
+    $isSwitcher = $text.Contains('codex switcher') -or $text.Contains('codex-switcher') -or $text.Contains('freeaiworkspace')
     $isCodex = $name -eq 'Codex' -or $name -eq 'OpenAI Codex' -or $appId -like 'OpenAI.Codex*' -or ($text.Contains('openai') -and $text.Contains('codex'))
     $isCodex -and -not $isSwitcher
   } |

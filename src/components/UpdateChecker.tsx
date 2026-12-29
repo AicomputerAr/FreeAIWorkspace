@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import type { Update } from "@tauri-apps/plugin-updater";
-import { isTauriRuntime } from "../lib/platform";
+import { isTauriRuntime, openExternalUrl } from "../lib/platform";
 import { installUpdate, type UpdateInstallationStatus } from "../lib/updateInstallation";
 
-export const CHECK_FOR_UPDATES_EVENT = "freeaiworkspace:check-for-updates";
+export const CHECK_FOR_UPDATES_EVENT = "codex-switcher:check-for-updates";
 const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 type UpdateStatus =
@@ -155,10 +155,17 @@ export function UpdateChecker() {
                 Update available: v{status.update.version}
               </p>
               {status.update.body && (
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">
+                <p className="mt-1 max-h-24 overflow-y-auto whitespace-pre-line text-xs text-gray-500 dark:text-gray-400">
                   {status.update.body}
                 </p>
               )}
+              <button
+                type="button"
+                onClick={() => void openExternalUrl("https://github.com/AicomputerAr/FreeAIWorkspace/releases/latest")}
+                className="mt-1 text-xs font-semibold text-brand-600 hover:underline dark:text-brand-300"
+              >
+                What's new
+              </button>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <button
@@ -169,7 +176,7 @@ export function UpdateChecker() {
               </button>
               <button
                 onClick={handleDownloadAndInstall}
-                className="px-3 py-1.5 text-xs font-medium rounded-lg bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 transition-colors"
+                className="px-3 py-1.5 text-xs font-medium rounded-lg bg-brand-600 hover:bg-brand-700 text-white transition-colors"
               >
                 Update
               </button>
@@ -220,7 +227,7 @@ export function UpdateChecker() {
               </button>
               <button
                 onClick={handleRelaunch}
-                className="px-3 py-1.5 text-xs font-medium rounded-lg bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 transition-colors"
+                className="px-3 py-1.5 text-xs font-medium rounded-lg bg-brand-600 hover:bg-brand-700 text-white transition-colors"
               >
                 Restart
               </button>
@@ -230,9 +237,12 @@ export function UpdateChecker() {
 
         {status.kind === "error" && (
           <div className="flex items-center justify-between">
-            <p className="text-sm text-red-600 dark:text-red-300">
-              Update failed: {status.message}
-            </p>
+            <div className="text-sm text-red-600 dark:text-red-300">
+              <p>Update failed: {status.message}</p>
+              <button type="button" className="font-semibold underline" onClick={() => void openExternalUrl("https://github.com/AicomputerAr/FreeAIWorkspace/releases/latest")}>
+                Download it from GitHub
+              </button>
+            </div>
             <button
               onClick={() => setDismissed(true)}
               className="px-3 py-1.5 text-xs font-medium rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-colors shrink-0 ml-2"

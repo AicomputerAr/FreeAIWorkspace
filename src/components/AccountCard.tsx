@@ -283,12 +283,13 @@ export function AccountCard({
 
   return (
     <div
-      className={`relative rounded-xl border p-5 transition-all duration-200 ${
+      className={`relative overflow-hidden rounded-2xl border p-5 transition-all duration-200 ${
         account.is_active
-          ? "bg-white dark:bg-gray-900 border-emerald-400 shadow-sm"
+          ? "bg-white dark:bg-gray-900 border-gray-300 dark:border-gray-600 shadow-md"
           : "bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
       }`}
     >
+      {account.is_active && <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-codex" />}
       {/* Header: only action buttons and plan badge reserve space beside the name.
           On the narrow cards the reset-credit pill gets a row of its own; on the
           full-width active card it sits beside the plan badge and wraps to its
@@ -429,7 +430,7 @@ export function AccountCard({
             className={`flex-1 flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
               codexRunning
                 ? "bg-blue-100 hover:bg-blue-200 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 text-blue-800 dark:text-blue-300"
-                : "bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900"
+                : "bg-brand-600 hover:bg-brand-700 text-white"
             }`}
             title={codexRunning ? "Close running Codex processes and switch account" : undefined}
           >

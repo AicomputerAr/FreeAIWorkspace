@@ -1,211 +1,169 @@
-<div align="center">
-  <img src="src-tauri/icons/logo.svg" alt="FreeAIWorkspace" width="88" />
-  <h1>FreeAIWorkspace</h1>
-  <p><strong>Your AI accounts, provider workflows, and project knowledge — in one desktop workspace.</strong></p>
-  <p>
-    <a href="https://github.com/AicomputerAr/FreeAIWorkspace/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/AicomputerAr/FreeAIWorkspace?style=flat-square&color=6366f1"></a>
-    <a href="https://github.com/AicomputerAr/FreeAIWorkspace/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/badge/license-see%20LICENSE-64748b?style=flat-square"></a>
-    <a href="https://github.com/AicomputerAr/FreeAIWorkspace/actions"><img alt="Builds" src="https://img.shields.io/github/actions/workflow/status/AicomputerAr/FreeAIWorkspace/release.yml?style=flat-square&label=release%20build"></a>
-    <img alt="Version" src="https://img.shields.io/badge/version-2.1.0-0f172a?style=flat-square">
-  </p>
-  <p><a href="https://github.com/AicomputerAr/FreeAIWorkspace/releases">Download</a> · <a href="https://github.com/AicomputerAr/FreeAIWorkspace/issues">Report an issue</a> · <a href="https://github.com/AicomputerAr/FreeAIWorkspace/discussions">Discussions</a></p>
-</div>
+<p align="center">
+  <img src="src-tauri/icons/128x128@2x.png" width="112" alt="FreeAIWorkspace logo">
+</p>
 
----
+<h1 align="center">FreeAIWorkspace</h1>
 
-## Overview
+<p align="center">
+  <b>One desktop workspace for your Codex, Claude Code and Antigravity accounts and conversations.</b>
+</p>
 
-**FreeAIWorkspace 2.1.0** is a cross-platform desktop workspace for managing AI coding tools and their project context. It brings the existing Codex account manager together with native Claude Code profile isolation and Google Antigravity's official sign-in workflow.
+<p align="center">
+  <a href="https://github.com/AicomputerAr/FreeAIWorkspace/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/AicomputerAr/FreeAIWorkspace?style=flat-square&color=5a46dc"></a>
+  <a href="https://github.com/AicomputerAr/FreeAIWorkspace/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/AicomputerAr/FreeAIWorkspace/total?style=flat-square"></a>
+  <img alt="Platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-161a2c?style=flat-square">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0e9f8a?style=flat-square"></a>
+</p>
 
-The application is built with **React, TypeScript, Tauri 2 and Rust**. Provider credentials remain in the providers' own local authentication stores. FreeAIWorkspace does not upload, export, or ask users to paste provider secrets.
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#updates-and-releasing">Releasing</a> ·
+  <a href="README.fa.md">فارسی</a>
+</p>
 
-## What's new in 2.1.0
+![Codex dashboard](docs/screenshots/codex-light.png)
 
-### Multi-provider account workflows
+## Features
 
-| Provider | Native integration | Account handling |
-|---|---|---|
-| **OpenAI Codex** | Existing native integration | Existing account detection, OAuth, switching, usage and backup workflows are retained. |
-| **Claude Code** | Native CLI integration | Detect CLI, create isolated profiles, authenticate each profile, inspect auth status, launch a selected profile, and sign out. |
-| **Google Antigravity** | Native app/CLI detection and launch | Detect the installed app/CLI and open Google's own sign-in/account controls. Account identity remains managed by Google's secure auth layer. |
+### Accounts
 
-### Claude Code: isolated account profiles
+| | Codex | Claude Code | Antigravity |
+|---|:---:|:---:|:---:|
+| Save several accounts and switch between them | ✅ | ✅ | ✅ (app and `agy` CLI) |
+| Sign in from inside FreeAIWorkspace | ✅ | Sign in with the tool, then save | Sign in with the tool, then save |
+| Usage limits and reset times | ✅ | — | — |
+| Scheduled warm-ups | ✅ | — | — |
+| Switch from the system tray | ✅ | — | — |
+| Encrypted backup and restore | ✅ | — | — |
 
-Claude Code supports a documented `CLAUDE_CONFIG_DIR` environment variable. FreeAIWorkspace uses that mechanism to give each managed Claude profile its own configuration directory:
+### Context
 
-- Create multiple named profiles (for example, Personal and Work).
-- Start the official `claude auth login` flow inside the selected profile.
-- Check the selected profile with `claude auth status`.
-- Launch Claude Code with the selected profile's configuration directory.
-- Sign out of a selected profile using `claude auth logout`.
-- Remove a profile and its local configuration directory.
+- **Browse conversations** from all three tools and search by title or project.
+- **Copy as context** or **export to Markdown**, then continue the work in another account or another tool.
+- **Copy the resume command** for Codex and Claude Code sessions.
+- **Edit global instructions** (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`) and copy them between tools.
 
-The application does not copy tokens between profiles or transmit them to a remote service. Profile directories are stored under the operating system's application-data directory and are restricted to the current user on Unix-like systems.
+### App
 
-**Important:** Claude Code may use the macOS Keychain for credentials depending on its own configuration and platform behavior. The profile isolation follows Claude Code's supported config-directory behavior; it does not attempt to extract or edit Keychain items.
-
-### Google Antigravity: official account controls
-
-Antigravity uses Google's shared local authentication layer across its app, CLI and supported IDE surfaces. Google's public documentation does not expose a supported local API for enumerating Google account identities or silently switching between saved identities.
-
-FreeAIWorkspace therefore:
-- Detects the Antigravity app/CLI when its executable is available in `PATH`.
-- Launches the official Antigravity surface for sign-in.
-- Opens Antigravity so the user can manage the current account through its own UI.
-- Does not scrape SQLite databases, read OS keychains, copy OAuth tokens, or modify private authentication stores.
-
-To switch a Google account, use **Settings → Account → Manage** in Antigravity, or use `/logout` in the Antigravity CLI, then complete Google's sign-in flow again. Account identity and authentication state are intentionally shown as provider-managed rather than guessed by this app.
-
-### Project context library
-
-- Keep separate context libraries for Codex, Claude Code and Antigravity.
-- Save project instructions, architecture notes, decisions, references and reusable prompts.
-- Search, edit through re-saving, and remove context entries.
-- Import and export provider workspace data as JSON.
-- Provider workspace backups contain context and browser-managed labels only; native authentication secrets are excluded.
-
-### Desktop experience
-
-- Windows, macOS and Linux desktop packaging through Tauri 2.
-- Existing Codex tray and menu-bar workflows.
 - Light and dark themes.
-- GitHub Releases-based update checks and signed updater artifact support.
-- Native provider actions are available in the desktop application; browser preview intentionally cannot access local CLIs or account stores.
+- Signed automatic updates from GitHub Releases.
 
 ## Screenshots
 
-The following screenshots are retained from the project's earlier interface. They document the existing Codex account-management experience and are marked as **legacy UI captures**; they are not presented as screenshots of the redesigned 2.1.0 provider workspace.
+> All screenshots use demo data.
 
-<table>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/main-window.png" alt="Legacy FreeAIWorkspace main window" />
-      <p align="center"><sub>Legacy main window</sub></p>
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/dark-main-window.png" alt="Legacy FreeAIWorkspace dark theme" />
-      <p align="center"><sub>Legacy dark theme</sub></p>
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <img src="docs/screenshots/account-management.png" alt="Legacy account management" />
-      <p align="center"><sub>Legacy account management</sub></p>
-    </td>
-    <td>
-      <img src="docs/screenshots/add-accounts.png" alt="Legacy add account screen" />
-      <p align="center"><sub>Legacy add account flow</sub></p>
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <img src="docs/screenshots/add-accounts-2.png" alt="Legacy account import flow" />
-      <p align="center"><sub>Legacy account import flow</sub></p>
-    </td>
-    <td>
-      <img src="docs/screenshots/setting.png" alt="Legacy settings screen" />
-      <p align="center"><sub>Legacy settings</sub></p>
-    </td>
-  </tr>
-</table>
+| Claude Code | Antigravity |
+|---|---|
+| ![Claude Code accounts](docs/screenshots/claude-code.png) | ![Antigravity accounts](docs/screenshots/antigravity.png) |
+
+| Context browser | Settings |
+|---|---|
+| ![Context browser](docs/screenshots/context.png) | ![Settings](docs/screenshots/settings.png) |
+
+![Dark theme](docs/screenshots/codex-dark.png)
 
 ## Installation
 
-1. Open the [GitHub Releases](https://github.com/AicomputerAr/FreeAIWorkspace/releases) page.
-2. Download the installer for your operating system.
-3. Install and launch FreeAIWorkspace.
+Download the installer for your system from the [latest release](https://github.com/AicomputerAr/FreeAIWorkspace/releases/latest).
 
-For native provider features, install the relevant provider tool separately and ensure its executable is available in `PATH`:
+| System | Package |
+|---|---|
+| Windows x64 | `.exe` (recommended) or `.msi` |
+| macOS (Apple Silicon and Intel) | `.dmg` |
+| Linux x64 | `.AppImage`, `.deb` or `.rpm` |
 
-- Claude Code: install the official [Claude Code CLI](https://code.claude.com/docs/en/overview).
-- Antigravity: install the official [Antigravity app or CLI](https://antigravity.google/docs/getting-started/).
+On Linux, saving logins that live in the system keyring needs `secret-tool` (`sudo apt install libsecret-tools`).
 
-## Development
+## Getting started
 
-### Requirements
+### Codex
 
-- Node.js 22+
-- pnpm 10+
-- Rust stable toolchain
-- Platform-specific Tauri prerequisites
+Open **Accounts → Add Account**, then sign in with ChatGPT or import an `auth.json` file.
 
-### Run locally
+### Claude Code and Antigravity
+
+1. Sign in with the tool itself (`claude` then `/login`, the Antigravity app, or `agy`).
+2. In FreeAIWorkspace, open the tool's page, name the account and choose **Save account**.
+3. Choose **Add another account**. The current login is saved and cleared locally; sign in with the next account and save it.
+4. Choose **Switch** whenever you need another account, then restart the tool.
+
+> [!IMPORTANT]
+> Do not use the tool's own sign-out (for example `/logout`) on a saved account. It can revoke the tokens, and you would have to sign in again.
+
+Close the Antigravity app before switching. A login that was never saved is stored automatically as `Auto-saved …` before it is replaced.
+
+## Where your data is
+
+| Data | Location |
+|---|---|
+| Codex accounts and settings | `~/.codex-switcher/` |
+| Claude Code and Antigravity profiles | `~/.codex-switcher/profiles.json` |
+
+The folder name is kept from earlier versions so that upgrades keep your accounts.
+
+- These files contain **login tokens in plain text**, readable only by your user on macOS and Linux. Never share or commit them. This also applies to logins that the tool itself kept in the system keychain.
+- Conversations are read locally. Nothing is uploaded by the context browser.
+
+## Limitations
+
+- Claude Code and Antigravity have no official account-switching interface. This app saves and restores the files and keychain entries they create, so a future change in those tools can require an app update.
+- If you set `CLAUDE_CONFIG_DIR` on macOS, only the file-based login is managed.
+- Antigravity does not record the account email in a readable form, so name each profile yourself.
+
+## Updates and releasing
+
+Installed apps check `releases/latest/download/latest.json` at launch and every 6 hours, verify the signature, and offer to install the new version. Saved accounts are not touched by updates.
+
+### One-time setup
+
+Updates must be signed with the private key that matches `plugins.updater.pubkey` in `src-tauri/tauri.conf.json`.
+
+- **You already have that private key:** add it as the repository secret `TAURI_SIGNING_PRIVATE_KEY` (and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`).
+- **You do not:** run `pnpm updater:setup`, commit the changed config, and add the two secrets it prints. Copies built with the old key have to be reinstalled once by hand.
+
+Also allow **Settings → Actions → General → Workflow permissions → Read and write** in the GitHub repository.
+
+### Publishing a version
+
+```bash
+pnpm release patch --note "Short description of the change" --push   # 2.0.0 → 2.0.1
+pnpm release minor --note "..." --push                               # 2.0.0 → 2.1.0
+```
+
+This updates the version everywhere, commits, tags and pushes. GitHub Actions builds every platform into a draft and publishes it only when `latest.json` is complete. The note appears in the in-app update prompt.
+
+To publish the current version (the first 2.0.0 release) without bumping it:
+
+```bash
+git tag -a v2.0.0 -m "FreeAIWorkspace 2.0.0"
+git push origin main v2.0.0
+```
+
+## Building from source
+
+Requirements: [Node.js 22+](https://nodejs.org/), [pnpm](https://pnpm.io/), [Rust](https://rustup.rs/) and the [Tauri system prerequisites](https://tauri.app/start/prerequisites/).
 
 ```bash
 git clone https://github.com/AicomputerAr/FreeAIWorkspace.git
 cd FreeAIWorkspace
 pnpm install
-pnpm dev
+pnpm tauri dev       # Windows: pnpm tauri:win dev
+pnpm tauri build     # Windows: pnpm tauri:win build
 ```
-
-### Build the desktop application
 
 ```bash
-pnpm install
-pnpm build
-pnpm tauri build
+pnpm test                       # frontend tests
+cd src-tauri && cargo test      # backend tests
 ```
 
-### Tests
+Built with Tauri 2, Rust, React, TypeScript and Tailwind CSS.
 
-```bash
-pnpm test
-```
+## Responsible use
 
-## Automatic updates and release process
+FreeAIWorkspace is an independent project. It is not affiliated with or endorsed by OpenAI, Anthropic or Google. Use it only with accounts that belong to you and within each provider's terms. It is not meant for sharing accounts or bypassing usage limits.
 
-FreeAIWorkspace checks for signed update metadata from the repository's GitHub Releases endpoint:
+## License
 
-`https://github.com/AicomputerAr/FreeAIWorkspace/releases/latest/download/latest.json`
-
-To publish an update:
-
-1. Update the application version consistently.
-2. Commit and push the release changes.
-3. Create and push a version tag such as `v2.1.1`.
-4. The GitHub Actions release workflow builds the supported desktop targets and publishes the installers and updater metadata.
-
-Example:
-
-```bash
-pnpm version:bump 2.1.1
-git add .
-git commit -m "Release v2.1.1"
-git tag v2.1.1
-git push origin main --tags
-```
-
-For signed updater artifacts, configure these repository Actions secrets:
-
-- `TAURI_SIGNING_PRIVATE_KEY`
-- `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`
-
-The updater public key in `src-tauri/tauri.conf.json` must correspond to the private key used by the release workflow. Do not replace the private key with a public key or commit private signing material.
-
-## Security and privacy
-
-- Provider credentials are handled by the provider's own CLI, app, keychain or local config mechanism.
-- Claude Code profiles use isolated config directories and do not share credential files with each other.
-- Antigravity authentication is not reverse-engineered or manipulated.
-- Workspace JSON exports exclude native provider credentials.
-- Keep your operating-system user account protected; local profile directories may contain provider-managed authentication data.
-
-## Known integration boundaries
-
-FreeAIWorkspace deliberately uses supported provider interfaces instead of reverse-engineering private authentication databases.
-
-- Codex retains its existing native account integration.
-- Claude Code supports isolated config-directory profiles and official CLI authentication commands.
-- Antigravity account identity enumeration and programmatic account switching are not exposed through a documented local API. The app launches the official sign-in and account-management surfaces, but the final Google account selection is performed by the user inside Antigravity.
-- Usage quotas and model catalogs for Claude Code and Antigravity are not yet integrated in this release.
-
-## License and attribution
-
-This repository retains the original project's `LICENSE` file. Please review that file for the applicable terms and attribution requirements.
-
-## Links
-
-- [GitHub repository](https://github.com/AicomputerAr/FreeAIWorkspace)
-- [Releases](https://github.com/AicomputerAr/FreeAIWorkspace/releases)
-- [Issues](https://github.com/AicomputerAr/FreeAIWorkspace/issues)
-- [Discussions](https://github.com/AicomputerAr/FreeAIWorkspace/discussions)
+Released under the [MIT License](LICENSE). Based on an MIT-licensed project by Lampese, whose copyright notice is preserved.

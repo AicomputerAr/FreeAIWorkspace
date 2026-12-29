@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { DesktopReopenPreference } from "../lib/desktopReopen";
 import type { CodexClosePreference } from "../lib/codexClosePreference";
 import { CHECK_FOR_UPDATES_EVENT } from "./UpdateChecker";
-import { invokeBackend, isTauriRuntime } from "../lib/platform";
+import { invokeBackend, isTauriRuntime, openExternalUrl } from "../lib/platform";
 import type { DockDisplayMode } from "../types";
 
 type TrayDisplayMode = "icon_and_session" | "active_usage_text" | "hidden";
@@ -167,6 +167,7 @@ export function SettingsModal({
               <div className="border-t border-gray-100 dark:border-gray-800" />
             </>
           )}
+          <h3 className="pt-1 text-sm font-bold text-gray-900 dark:text-gray-100">Codex switching</h3>
           <label htmlFor="codex-close-preference" className="block text-sm font-medium text-gray-900 dark:text-gray-100">
             Codex close method
           </label>
@@ -199,8 +200,12 @@ export function SettingsModal({
             Auto-resume interrupted conversations after switching
           </label>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            With desktop reopening enabled, continue recent quota-stopped conversations after switching. On macOS, also continue running chats interrupted by the restart. Finished chats and chats waiting for input are left alone. Switcher checks that each continuation starts.
+            With desktop reopening enabled, continue recent quota-stopped conversations after switching. On macOS, also continue running chats interrupted by the restart. Finished chats and chats waiting for input are left alone. FreeAIWorkspace checks that each continuation starts.
           </p>
+          <div className="flex gap-4 border-t border-gray-100 pt-3 text-sm dark:border-gray-800">
+            <button type="button" className="font-semibold text-brand-600 hover:underline dark:text-brand-300" onClick={() => void openExternalUrl("https://github.com/AicomputerAr/FreeAIWorkspace")}>GitHub project</button>
+            <button type="button" className="font-semibold text-brand-600 hover:underline dark:text-brand-300" onClick={() => void openExternalUrl("https://github.com/AicomputerAr/FreeAIWorkspace/releases")}>Release notes</button>
+          </div>
         </div>
         <div className="flex justify-end p-5 border-t border-gray-100 dark:border-gray-800">
           <button onClick={onClose} disabled={saving} className="px-4 py-2 text-sm font-medium rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 disabled:opacity-50">Done</button>

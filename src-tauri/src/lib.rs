@@ -6,6 +6,7 @@ pub mod app_menu;
 pub mod auth;
 pub mod auto_warmup;
 pub mod commands;
+pub mod providers;
 #[cfg(desktop)]
 pub mod tray;
 pub mod types;
@@ -13,9 +14,7 @@ pub mod web;
 
 use commands::{
     ack_close_behavior_prompt, add_account_from_file, cancel_codex_session_recovery, cancel_login,
-    check_codex_processes, provider_list_profiles, provider_create_claude_profile,
-    provider_delete_claude_profile, provider_status, provider_connect, provider_activate,
-    provider_logout, complete_close_behavior, complete_login, delete_account,
+    check_codex_processes, complete_close_behavior, complete_login, delete_account,
     export_accounts_full_encrypted_file, export_accounts_slim_text, get_account_reset_credits,
     get_account_usage_stats, get_active_account_info, get_dock_display_mode,
     get_masked_account_ids, get_usage, hide_tray_window, import_accounts_full_encrypted_file,
@@ -71,14 +70,6 @@ pub fn run() {
             commands::open_codex_app,
             commands::get_codex_reopen_info,
             commands::reopen_closed_codex_desktop,
-            // Native multi-provider account management
-            provider_list_profiles,
-            provider_create_claude_profile,
-            provider_delete_claude_profile,
-            provider_status,
-            provider_connect,
-            provider_activate,
-            provider_logout,
             // Account management
             list_accounts,
             get_active_account_info,
@@ -122,6 +113,19 @@ pub fn run() {
             set_dock_display_mode,
             complete_close_behavior,
             ack_close_behavior_prompt,
+            // Claude Code, Antigravity and context
+            commands::providers::get_provider_overview,
+            commands::providers::capture_provider_profile,
+            commands::providers::switch_provider_profile,
+            commands::providers::sign_out_provider,
+            commands::providers::rename_provider_profile,
+            commands::providers::delete_provider_profile,
+            commands::providers::list_context_sessions,
+            commands::providers::read_context_session,
+            commands::providers::get_context_markdown,
+            commands::providers::export_context_session,
+            commands::providers::get_instructions,
+            commands::providers::save_instructions,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
